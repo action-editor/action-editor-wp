@@ -55,8 +55,8 @@ This plugin works with Action Editor, a service run by Action Editor at https://
 
 Nothing is sent to actioneditor.com for visitors who are not signed in. The plugin collects no analytics.
 
-Action Editor terms of service: https://www.actioneditor.com/terms (TODO: confirm the address before release)
-Action Editor privacy policy: https://www.actioneditor.com/privacy (TODO: confirm the address before release)
+Action Editor terms of service: https://www.actioneditor.com/terms
+Action Editor privacy policy: https://www.actioneditor.com/privacy
 
 == Installation ==
 
