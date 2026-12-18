@@ -21,6 +21,6 @@ exec npx -y @wp-playground/cli@latest server \
 	--wp "${WP:-latest}" \
 	${WORKERS:+--workers "$WORKERS"} \
 	--login \
-	--mount="$here/action-editor:/wordpress/wp-content/plugins/action-editor" \
+	--mount="$here:/wordpress/wp-content/plugins/action-editor" \
 	--mount="$here/fixtures:/fixtures" \
 	--blueprint="$here/blueprint.json"

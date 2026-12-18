@@ -1,0 +1,8 @@
+# Left out of GitHub's zip downloads and of `git archive`, so the zip installs as a plugin
+# with only the plugin's own files. They stay in the repository for development.
+/.gitattributes export-ignore
+/.gitignore     export-ignore
+/README.md      export-ignore
+/blueprint.json export-ignore
+/start.sh       export-ignore
+/fixtures       export-ignore
