@@ -1,0 +1,56 @@
+/* Media > Action Editor. */
+.actioneditor h2 {
+	margin-top: 2em;
+}
+
+.actioneditor .actioneditor-selected td {
+	box-shadow: inset 0 0 0 2px #2271b1;
+}
+
+.actioneditor .actioneditor-actions .button {
+	margin-right: 4px;
+}
+
+.actioneditor-dialog {
+	width: min(560px, calc(100vw - 32px));
+	padding: 16px 24px;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.actioneditor-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+.actioneditor-dialog h2 {
+	margin-top: 0;
+}
+
+.actioneditor-share-list li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.actioneditor-share-list li span {
+	flex: 1;
+}
+
+.actioneditor-share-results {
+	max-height: 160px;
+	overflow: auto;
+}
+
+.actioneditor-muted {
+	color: #646970;
+}
+
+.actioneditor-share-error {
+	color: #d63638;
+}
+
+.actioneditor-dialog-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
