@@ -1,0 +1,52 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/upload.php?page=action-editor",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"ACTIONEDITOR_ORIGIN": "https://www.actioneditor.com",
+				"WP_ENVIRONMENT_TYPE": "local"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/playground-rest-no-autologin.php",
+			"data": "<?php\n// Playground only. Its auto-login (\"login\": true / --login) redirects every request that has no\n// playground_auto_login_already_happened cookie, and only skips REST once REST_REQUEST is defined,\n// which for /wp-json/ addresses happens after it ran. The editor calls REST with no cookies at all,\n// so it looped on 302s. Mark REST addresses as already logged in.\n$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';\nif ( false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' ) ) {\n\t$_COOKIE['playground_auto_login_already_happened'] = '1';\n}\n"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/simulated-videopress.php",
+			"data": "<?php\n// Playground only: SIMULATES Jetpack VideoPress for the attachments the blueprint marks with\n// _actioneditor_sim_videopress (Jetpack itself is not installed). Like Jetpack, the attachment's\n// URL and attached file become the original on VideoPress's servers.\nfunction actioneditor_sim_videopress_url( $url, $id ) {\n\t$remote = get_post_meta( $id, '_actioneditor_sim_videopress', true );\n\treturn $remote ? $remote : $url;\n}\nadd_filter( 'wp_get_attachment_url', 'actioneditor_sim_videopress_url', 10, 2 );\nadd_filter( 'get_attached_file', 'actioneditor_sim_videopress_url', 10, 2 );\n"
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "action-editor/action-editor.php"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; foreach ( array( 'subscriber', 'author', 'editor' ) as $role ) { if ( ! username_exists( $role ) ) { wp_insert_user( array( 'user_login' => $role, 'user_pass' => 'password', 'user_email' => $role . '@example.com', 'display_name' => ucfirst( $role ) . ' User', 'role' => $role ) ); } } if ( ! get_page_by_path( 'editor' ) ) { wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'editor', 'post_title' => 'Editor', 'post_content' => '[action_editor]' ) ); } require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/image.php'; wp_set_current_user( 1 ); foreach ( glob( '/fixtures/*' ) as $fixture ) { $tmp = wp_tempnam( basename( $fixture ) ); copy( $fixture, $tmp ); media_handle_sideload( array( 'name' => basename( $fixture ), 'tmp_name' => $tmp ), 0 ); } if ( function_exists( 'actioneditor_save_project' ) && ! get_posts( array( 'post_type' => 'ae_project', 'title' => 'Sample project', 'fields' => 'ids' ) ) ) { $edit = (object) array( 'version' => 1, 'timeline' => (object) array( 'tracks' => array() ), 'output' => (object) array( 'width' => 1080, 'height' => 1920 ) ); $id = actioneditor_save_project( array( 'name' => 'Sample project', 'edit_json' => actioneditor_encode_edit( $edit ), 'author' => 1 ) ); if ( ! is_wp_error( $id ) ) { actioneditor_set_project_shares( $id, array(), array( 'author' => 'viewer' ) ); } }"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); if ( ! get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'title' => 'VideoPress public (simulated)', 'fields' => 'ids' ) ) ) { $public = wp_insert_attachment( array( 'post_title' => 'VideoPress public (simulated)', 'post_mime_type' => 'video/videopress', 'post_status' => 'inherit', 'guid' => 'https://videos.files.wordpress.com/SiMuL8ed/simulated-public.mp4' ) ); update_post_meta( $public, '_actioneditor_sim_videopress', 'https://videos.files.wordpress.com/SiMuL8ed/simulated-public.mp4' ); wp_update_attachment_metadata( $public, array( 'videopress' => array( 'guid' => 'SiMuL8ed', 'privacy_setting' => 0 ) ) ); $private = wp_insert_attachment( array( 'post_title' => 'VideoPress private (simulated)', 'post_mime_type' => 'video/videopress', 'post_status' => 'inherit', 'guid' => 'https://videos.files.wordpress.com/PrIvAt3x/simulated-private.mov' ) ); update_post_meta( $private, '_actioneditor_sim_videopress', 'https://videos.files.wordpress.com/PrIvAt3x/simulated-private.mov' ); wp_update_attachment_metadata( $private, array( 'videopress' => array( 'guid' => 'PrIvAt3x', 'privacy_setting' => 1 ) ) ); $poster = wp_insert_attachment( array( 'post_title' => 'VideoPress poster (simulated)', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'guid' => 'https://videos.files.wordpress.com/SiMuL8ed/poster.jpg' ) ); update_post_meta( $poster, 'videopress_poster_image', 1 ); }"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wp_set_password( 'password', 1 );"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/playground-admin-autologin.php",
+			"data": "<?php\n// Playground only: signs in as admin (user 1, password \"password\") on wp-admin and wp-login.php\n// whenever nobody is signed in. Playground's own auto-login (--login) is skipped while the browser\n// still has its playground_auto_login_already_happened cookie from an earlier run, and every start\n// rebuilds the site, so the old sign-in is gone and the login form came back.\n// Not on: REST and cron (the editor calls REST with its own token), a POST to wp-login.php (signing\n// in as another user: author, editor, subscriber), or logging out.\nadd_action( 'init', function () {\n\tif ( is_user_logged_in() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {\n\t\treturn;\n\t}\n\t$uri      = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';\n\t$is_login = false !== strpos( $uri, '/wp-login.php' );\n\tif ( false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' ) ) {\n\t\treturn;\n\t}\n\tif ( $is_login && ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || in_array( $_GET['action'] ?? '', array( 'logout', 'lostpassword', 'rp', 'resetpass' ), true ) ) ) {\n\t\treturn;\n\t}\n\tif ( ! $is_login && ! is_admin() ) {\n\t\treturn;\n\t}\n\t// ae_autologin marks a page this already signed in for: if the cookie did not take, show the\n\t// login form instead of going round again.\n\tif ( isset( $_GET['ae_autologin'] ) || ( $is_login && false !== strpos( (string) ( $_GET['redirect_to'] ?? '' ), 'ae_autologin' ) ) ) {\n\t\treturn;\n\t}\n\twp_set_current_user( 1 );\n\twp_set_auth_cookie( 1, true );\n\tif ( $is_login ) {\n\t\t$to = isset( $_GET['redirect_to'] ) ? wp_validate_redirect( wp_unslash( $_GET['redirect_to'] ), admin_url() ) : admin_url();\n\t\twp_safe_redirect( add_query_arg( 'ae_autologin', '1', $to ) );\n\t\texit;\n\t}\n\t// The auth cookie is read on the next request: load this page again, signed in.\n\twp_safe_redirect( add_query_arg( 'ae_autologin', '1', ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $uri ) );\n\texit;\n}, 1 );\n"
+		}
+	]
+}
