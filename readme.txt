@@ -4,7 +4,7 @@ Tags: video editor, video, media library, captions, image editor
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ Public VideoPress videos open in the editor from VideoPress's own servers. Priva
 The plugin's capabilities and the connection to Action Editor (signing key, sign-in, site id) are removed. Action Editor is not told; press Disconnect first to tell it. If "Delete projects, shares and settings" is ticked in Settings → Action Editor, projects and settings are deleted too. Media Library files are never deleted.
 
 == Changelog ==
+
+= 0.2.1 =
+* The readme links to the live Action Editor terms of service and privacy policy.
 
 = 0.2.0 =
 * Connect the site to Action Editor (OAuth, a site signing key), with Check connection, Rotate key and Disconnect.

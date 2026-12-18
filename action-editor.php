@@ -3,7 +3,7 @@
  * Plugin Name:       Action Editor
  * Plugin URI:        https://www.actioneditor.com/
  * Description:       Edit videos, images and audio from your Media Library in Action Editor, save projects on your site and share them with other users by role.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Action Editor
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ACTIONEDITOR_VERSION', '0.2.0' );
+define( 'ACTIONEDITOR_VERSION', '0.2.1' );
 define( 'ACTIONEDITOR_FILE', __FILE__ );
 define( 'ACTIONEDITOR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACTIONEDITOR_REST_NS', 'action-editor/v1' );

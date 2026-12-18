@@ -38,8 +38,8 @@ GPL-2.0-or-later. See [LICENSE](LICENSE).
 Set the version in `action-editor.php` (`Version:`) and `readme.txt` (`Stable tag:`), commit, then:
 
 ```sh
-git tag v0.2.0 && git push origin main v0.2.0
-git archive --prefix=action-editor/ -o action-editor.zip v0.2.0
+git tag v0.2.1 && git push origin main v0.2.1
+git archive --prefix=action-editor/ -o action-editor.zip v0.2.1
 ```
 
 and attach `action-editor.zip` to a GitHub release for the tag. The zip unpacks to an `action-editor` folder.
